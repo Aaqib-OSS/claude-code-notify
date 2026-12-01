@@ -88,7 +88,6 @@ When a ping does not come, `claude-notify status` ends with the latest decisions
 | Microsoft Teams | Workflow webhook card | Set `teams.url` |
 | Your own command | Run a program with notification details in its environment | Set `command` |
 
-
 ### Terminal (on by default)
 
 The hook prints `{"terminalSequence": "..."}` and Claude Code writes that escape sequence to your terminal. It needs no dependencies and no setup. Choose the form with `claude-notify set terminal <mode>`:
@@ -196,9 +195,9 @@ Settings live in `~/.claude/notify.json` (in `$CLAUDE_CONFIG_DIR` when that is s
 | `ntfy.topic` | none | Turns ntfy on. 1 to 64 letters, digits, `-` or `_`, or `auto` |
 | `ntfy.url` | `https://ntfy.sh` | A self-hosted ntfy server |
 | `ntfy.token` | none | Access token for a protected topic |
+| `ntfy.priority` | by event | `min`, `low`, `default`, `high`, `max`, `urgent` or 1 to 5 |
 | `pushover.token`, `pushover.user` | none | Pushover application token and user key; both required |
 | `pushover.url` | `https://api.pushover.net/1/messages.json` | Pushover Messages API endpoint (normally leave unchanged) |
-| `ntfy.priority` | by event | `min`, `low`, `default`, `high`, `max`, `urgent` or 1 to 5 |
 | `slack.url`, `discord.url`, `teams.url` | none | Webhook URLs. They must be `https://` (`http://` works for this machine) |
 | `teams.format` | `card` | `card` or `text` |
 | `command` | none | A program and its arguments |
@@ -241,7 +240,8 @@ claude-code-notify runs on your machine and has no telemetry and no account. A n
 
 Checked on 2026-10-04 on Windows 11 with Node 24.19.0 against Claude Code 2.1.286.
 
-- **347 automated tests** (`npm test`): the suite includes the 342-test upstream baseline and five Pushover tests added here. The Pushover tests cover request encoding, event priority, credential redaction and delivery to a local HTTP server. Run `npm test` to execute the suite; no live Pushover account was used for this change.
+- **349 automated tests** (`npm test`, which also lists the helper file under `test/`, so its summary shows one more): 348 pass and 1 is skipped on Windows (it checks file modes, so it runs on Linux and macOS); counted again on 2026-12-01 for 1.1.0. They cover the whole decision table (every Notification type, Stop below and above the threshold, a missing start time, `stop_hook_active`, every automated source, quiet hours inside a day and across midnight, mute, the rate limit at its exact edges), the message text and its privacy defaults, the escape sequences byte for byte, the request each web channel builds, real sends of every web channel to a local HTTP server (headers and bodies checked, plus error status, redirect, refused connection and silence), the desktop command lines per platform, the custom command's environment with real child processes, the hooks end to end as child processes with JSON on stdin, `init` and `uninstall` round trips in throwaway folders (backup, dedupe, other settings kept, invalid JSON left alone, both scopes), and the command line. For Pushover: the form-encoded request, the priority by event, the title cut to 250 characters, the message kept line by line and cut to 1024, the settings, and that the token and the user key are masked by `status` and removed from an error's text.
+- **Pushover, without an account.** On 2026-12-01 the request was compared with [Pushover's API reference](https://pushover.net/api): the address, a form-encoded POST, `token`, `user`, `message`, `title`, priority `0` and `1`, and the limits of 250 and 1024 characters. Then `claude-notify test --channel pushover` was run once with a made-up token and user key: Pushover's own server answered HTTP 400, "application token is invalid", and the tool printed that as `FAILED` and ended with exit code 1. So the address, the encoding and the error path were seen against the real service. A notification on a device was not: see below.
 - **The escape-sequence rule comes from Claude Code itself.** I read the validator for `terminalSequence` out of the Claude Code 2.1.286 binary (reading the file, not running it): at most 4096 bytes, OSC 0, 1, 2, 9, 99 and 777 or BEL, ended by BEL or ESC backslash, control characters stripped, and for OSC 9 no body that starts, after blanks and an optional sign, with a digit of any script. The tests carry an independent copy of that rule, check that it rejects what Claude Code rejects, and check that every sequence this tool can build passes it, including for hostile and 4-byte-per-character text.
 - **Speed.** A hook takes about 65 to 80 ms on this machine against about 40 to 55 ms for an empty `node -e 0` (measured again on 2026-10-04), and the hook's output pipe closes at once even while the background worker waits on a server that never answers (that is a test).
 - **Concurrency.** Six hooks of one session started at the same moment send one ping. With the lock removed that test fails, so it does test something.
@@ -253,7 +253,8 @@ Not verified:
 
 - That any terminal shows the notification. The sequences are checked against Claude Code's rules and as bytes, not in iTerm2, WezTerm, kitty, Ghostty, foot or Windows Terminal.
 - The macOS and Linux desktop commands were built and tested as command lines but never run: there is no Mac or Linux machine here. The macOS one reads its text through `system attribute`; I have not confirmed that it keeps non-ASCII text intact.
-- The real services. Nothing was sent to ntfy.sh, Pushover, Slack, Discord or Teams. The Teams card uses the Adaptive Card message format that Workflows webhooks take; I had no network access to check it against Microsoft's current documentation, and it was not posted to a tenant. The RFC 2047 encoding used for a non-ASCII ntfy title was not tried against a live ntfy server. The set-up steps for Slack, Discord, Teams and ntfy describe those products as I know them; their screens change, so check each service's own documentation.
+- A Pushover notification arriving on a device. No real Pushover account was used, so that a finished message arrives at normal priority and a needs-you ping at high priority is read from Pushover's reference, not seen. If you use Pushover, [#5](https://github.com/nrzz/claude-code-notify/issues/5) asks for exactly that report.
+- The other real services. Nothing was sent to ntfy.sh, Slack, Discord or Teams. The Teams card uses the Adaptive Card message format that Workflows webhooks take; I had no network access to check it against Microsoft's current documentation, and it was not posted to a tenant. The RFC 2047 encoding used for a non-ASCII ntfy title was not tried against a live ntfy server. The set-up steps for Slack, Discord, Teams and ntfy describe those products as I know them; their screens change, so check each service's own documentation.
 - A live Claude Code session. The hooks were run as separate processes with the JSON Claude Code documents, not inside a running Claude Code, so that Claude Code accepts the hook entries written to `settings.json` is read from its code and from `claude plugin validate`, not seen.
 - Last reply: tested on synthetic transcripts in the format Claude Code writes, not on a real one.
 - Nothing more for CI: it runs every test on Windows, macOS and Linux with Node 20, 22 and 24, and on Linux with Node 18, all green, including the file-mode test that Windows skips. The [toolkit's end-to-end test](https://github.com/nrzz/claude-code-toolkit#tested-together) also installs it from GitHub on all three systems and runs its hooks, and the plugin installs from GitHub with `/plugin marketplace add nrzz/claude-code-notify`.

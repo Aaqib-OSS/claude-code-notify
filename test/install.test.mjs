@@ -431,7 +431,7 @@ test("init --scope project copies into .claude/notify and registers ${CLAUDE_PRO
     // the vendored copy runs, and is also a command line
     const r = spawnSync(process.execPath, [path.join(box.proj, ".claude", "notify", "notify.mjs"), "--version"], { encoding: "utf8", env: box.env });
     assert.equal(r.status, 0);
-    assert.equal(r.stdout.trim(), "1.0.1");
+    assert.equal(r.stdout.trim(), "1.1.0");
   } finally {
     box.cleanup();
   }
