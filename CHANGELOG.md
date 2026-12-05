@@ -1,9 +1,13 @@
 # Changelog
 
 All notable changes to Claude Code notify are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
-## [Unreleased]
 
-- `claude-notify test --attention` sends the test ping as a needs-you notification (`Priority: high` on ntfy, priority `1` on Pushover, and the needs-you terminal sequence) with `Test (needs you) from claude-notify <version> in <project>` so you can verify high-priority delivery from the command line, with or without `--channel <name>`.
+## [1.3.0] - 2026-12-05
+
+- `claude-notify test --attention` sends the test as a needs-you notification, the kind Claude Code sends when it waits for a permission or an answer, so the ping that matters most can be heard once before you rely on it. Each channel gets what it gets for a real one: ntfy `Priority: high` and Pushover priority `1` (unless `ntfy.priority` or `pushover.priority` sets another), and the terminal's sequence of the needs-you kind. Its text is `Test (needs you) from claude-notify <version> in <project>`, so the two tests can be told apart on a phone. It works with and without `--channel <name>`, and like the plain test it is sent in quiet hours too. Without the flag nothing changes.
+- Contributed by [@vathsava33](https://github.com/vathsava33) in [#9](https://github.com/nrzz/claude-code-notify/pull/9), for the good first issue [#8](https://github.com/nrzz/claude-code-notify/issues/8).
+- With it, the check on a real Pushover device that [#5](https://github.com/nrzz/claude-code-notify/issues/5) asks for is two commands: `claude-notify test --channel pushover` and `claude-notify test --attention --channel pushover`.
+- README: 356 tests (it said 353).
 
 ## [1.2.0] - 2026-12-05
 
@@ -26,6 +30,7 @@ All notable changes to Claude Code notify are written here. The format follows [
 
 - First release: terminal notifications through Claude Code itself (OSC 9, OSC 777, title, bell), native desktop toasts, ntfy, Slack, Discord and Teams webhooks and a custom command; turns under 30 seconds stay quiet; quiet hours, mute and a rate limit; a plugin.
 
+[1.3.0]: https://github.com/nrzz/claude-code-notify/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/nrzz/claude-code-notify/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/nrzz/claude-code-notify/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/nrzz/claude-code-notify/compare/v1.0.0...v1.0.1

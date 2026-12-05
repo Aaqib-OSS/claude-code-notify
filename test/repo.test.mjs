@@ -30,7 +30,7 @@ const rel = (f) => path.relative(ROOT, f).split(path.sep).join("/");
 
 test("package.json has the family's fields", () => {
   assert.equal(pkg.name, "claude-code-notify");
-  assert.equal(pkg.version, "1.2.0");
+  assert.equal(pkg.version, "1.3.0");
   assert.equal(pkg.type, "module");
   assert.deepEqual(pkg.bin, { "claude-notify": "bin/claude-notify.mjs" });
   assert.deepEqual(pkg.engines, { node: ">=18" });

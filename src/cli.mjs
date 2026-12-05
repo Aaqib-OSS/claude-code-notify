@@ -44,7 +44,7 @@ const HELP = `claude-notify ${VERSION}: a ping when Claude Code needs you or fin
 Set up
   claude-notify init [--scope user|project] [--dry-run] [--force]   register the hooks (default: for you, in ~/.claude)
   claude-notify uninstall [--scope user|project] [--dry-run] [--purge]   remove exactly what init added
-  claude-notify test [--attention] [--channel <name>]   send one test notification through the enabled channels
+  claude-notify test [--attention] [--channel <name>]   send one test notification through the enabled channels (--attention: as the needs-you kind)
   claude-notify status                        what is installed, set, and what the last pings did
 
 Settings (stored in <config folder>/notify.json; add --project for the few that a project may set)
@@ -119,7 +119,7 @@ function cmdMute(on, { cwd, env, io }) {
 // test
 // ---------------------------------------------------------------------------------------------
 
-  async function cmdTest(args, { cwd, env, io }) {
+async function cmdTest(args, { cwd, env, io }) {
   const user = readUserConfig(env);
   if (user.status === "invalid") {
     io.error(`${user.file} is not valid JSON, so there is nothing to test yet. Fix the file (or delete it).`);
@@ -177,7 +177,6 @@ function cmdMute(on, { cwd, env, io }) {
   }
   return failed ? 1 : 0;
 }
-
 
 // ---------------------------------------------------------------------------------------------
 // status
