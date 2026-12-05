@@ -2,9 +2,10 @@
 
 All notable changes to Claude Code notify are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-05
 
-- Set `pushover.priority` to use one priority for both finished and needs-you notifications, or reset it to `default` to choose by event.
+- `pushover.priority` sets one priority for every Pushover notification, the finished ones and the needs-you ones alike, as `ntfy.priority` does for ntfy: `claude-notify set pushover.priority low`. It takes `lowest`, `low`, `normal`, `high` or the numbers -2 to 1, in any capitals, and stores the word. `default`, `none` or `off` removes it, and the priority goes by event again (high for needs-you, normal for finished). `emergency` and `2` are refused with the reason: Pushover's emergency priority needs `retry` and `expire`, which this tool does not send. `claude-notify status` shows the priority beside the masked user key and token, and names a hand-edited value it cannot read.
+- Contributed by [@cloudgpuapp](https://github.com/cloudgpuapp) in [#7](https://github.com/nrzz/claude-code-notify/pull/7), for the good first issue [#6](https://github.com/nrzz/claude-code-notify/issues/6).
 
 ## [1.1.0] - 2026-12-01
 
@@ -22,6 +23,7 @@ All notable changes to Claude Code notify are written here. The format follows [
 
 - First release: terminal notifications through Claude Code itself (OSC 9, OSC 777, title, bell), native desktop toasts, ntfy, Slack, Discord and Teams webhooks and a custom command; turns under 30 seconds stay quiet; quiet hours, mute and a rate limit; a plugin.
 
+[1.2.0]: https://github.com/nrzz/claude-code-notify/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/nrzz/claude-code-notify/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/nrzz/claude-code-notify/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/nrzz/claude-code-notify/releases/tag/v1.0.0
