@@ -2,9 +2,11 @@
 
 All notable changes to Claude Code notify are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.1] - 2026-12-07
 
-- `claude-notify test` rejects unknown arguments and invalid flag values before sending a notification.
+- `claude-notify test` refuses what it does not know before it sends anything: a flag other than `--attention`, `--channel` and `--help` (`test --atention`), `--attention` with a value (`test --attention=yes`), `--channel` without a name, and a word that is not a flag (`test now`). Each is named on stderr with the usage line, and the exit code is 1. Before, each was ignored and the plain test went out with exit code 0, so a typing mistake in `--attention` sent the quiet kind without a word. `test`, `test --attention`, `test --channel <name>` and both flags together, in either order, work as before. Only `test` changed; the other commands are as loose as they were.
+- Contributed by [@kr-subh](https://github.com/kr-subh) in [#11](https://github.com/nrzz/claude-code-notify/pull/11), for the good first issue [#10](https://github.com/nrzz/claude-code-notify/issues/10).
+- README: 357 tests (it said 356).
 
 ## [1.3.0] - 2026-12-05
 
@@ -34,6 +36,7 @@ All notable changes to Claude Code notify are written here. The format follows [
 
 - First release: terminal notifications through Claude Code itself (OSC 9, OSC 777, title, bell), native desktop toasts, ntfy, Slack, Discord and Teams webhooks and a custom command; turns under 30 seconds stay quiet; quiet hours, mute and a rate limit; a plugin.
 
+[1.3.1]: https://github.com/nrzz/claude-code-notify/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/nrzz/claude-code-notify/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/nrzz/claude-code-notify/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/nrzz/claude-code-notify/compare/v1.0.1...v1.1.0

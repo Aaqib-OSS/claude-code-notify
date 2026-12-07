@@ -141,7 +141,7 @@ function parseTestArgs(argv) {
         const channel = value ?? (next && !next.startsWith("-") ? argv[++i] : undefined);
         if (!channel) throw new Error(`--channel requires a name. Channels: ${CHANNELS.join(", ")}.`);
         if (!CHANNELS.includes(channel.toLowerCase())) {
-          throw new Error(`Unknown channel "${channel}". Channels: ${CHANNELS.join(", ")}`);
+          throw new Error(`Unknown channel "${channel}". Channels: ${CHANNELS.join(", ")}.`);
         }
         options.channel = channel.toLowerCase();
         break;
